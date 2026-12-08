@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기숙사 배치하기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#20372f;font:16px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:26px 16px}h1{font-size:clamp(27px,5vw,42px);margin:0}h2{font-size:19px;margin:0 0 8px}p{margin:6px 0 14px;color:#496057}.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}.panel{min-width:0;background:white;border:1px solid #dce5df;border-radius:16px;padding:16px}.board{position:relative;width:min(100%,350px);aspect-ratio:350/472;margin:28px auto 16px;outline:2px solid #40544b;background-color:#fafcfb;background-image:linear-gradient(to right,#dce6df 1px,transparent 1px),linear-gradient(to bottom,#dce6df 1px,transparent 1px);background-size:7.14286% 5.29661%;touch-action:none}.window,.door,.piece{position:absolute}.window{display:grid;place-content:center;padding:0;background:#71aebd;border:1px solid #397889;border-radius:4px;color:#173c47;font-size:12px;line-height:1;cursor:grab;touch-action:none;z-index:4}.window.vertical span{writing-mode:vertical-rl}.window:active{cursor:grabbing}.door{right:2.857%;bottom:0;width:24.286%;height:18.008%;border:1px dashed #6a9db0;border-radius:100% 0 0 0;background:#e5f4faaa;display:grid;place-content:center;font-size:12px;pointer-events:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #b1c3b9;border-radius:8px;background:white;padding:7px 10px}button:focus-visible,input:focus-visible{outline:3px solid #186f93;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.piece,.tile,.ghost{padding:2px;border:1px solid #75968a;border-radius:4px;line-height:1.15;text-align:center;white-space:pre-line;touch-action:none;font-size:13px;cursor:grab}.piece,.ghost{overflow:hidden}.tile{flex:none;display:grid;place-content:center}.piece[aria-pressed=true],.tile[aria-pressed=true]{outline:2px solid #245747;outline-offset:2px;z-index:2}.piece.conflict{background:#f4bdb6;border-color:#a83028}.bed{background:#b8dacd}.desk{background:#efd3ad}.closet{background:#d9e2bc}.chair{background:#e7def0}.shelf{background:#d7e9ee}.bath{background:#dce6e5}.custom{background:#f3deae}.tray{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:14px;min-height:80px;background:#eef4f0;border:1px dashed #a7baae;border-radius:8px}.trash{width:100%;margin-top:10px;border-style:dashed;color:#7e302b}.drop{outline:3px solid #24835a;outline-offset:2px}.trash.drop{outline-color:#a83028}.ghost{position:fixed;display:grid;place-content:center;z-index:20;pointer-events:none;opacity:.85}.actions,form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}form label{font-size:14px;display:flex;flex-direction:column}input{width:100%;border:1px solid #b1c3b9;border-radius:6px;padding:6px}form label:first-child{flex:1 1 130px}form label:nth-child(2),form label:nth-child(3){width:90px}#resize-form label:first-of-type{flex:0 0 90px}#resize-form[hidden]{display:none}#resize-name{flex-basis:100%;margin:0;font-size:14px}form button{align-self:end;background:#245747;color:white}.grid-scale{text-align:center;font-size:12px;margin:0 0 8px}.note,#status{font-size:14px}.warn{color:#a13028}@media(max-width:720px){.layout{grid-template-columns:1fr}}@media(max-width:380px){form label:first-child{flex-basis:100%}}
+[hidden]{display:none!important}.step-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 20px}.step-bar button.primary{background:#245747;color:white;border-color:#245747}.interior-view{background:#fff;border:1px solid #dce5df;border-radius:16px;overflow:hidden}.interior-view canvas{display:block;width:100%;aspect-ratio:16/9;background:#e8e6df}.finish-controls{padding:14px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:end}.finish-controls label{display:grid;gap:4px;font-size:14px}.finish-controls{align-items:start}.finish-group{display:grid;gap:7px;flex:1 1 210px;min-width:0;border:0;padding:0;margin:0}.finish-group legend{font-size:14px;font-weight:700;margin-bottom:6px}.bed-parts{display:flex;gap:6px}.bed-parts button{font-size:13px;padding:5px 8px}.bed-parts button[aria-pressed=true]{background:#245747;color:white}.swatches{display:flex;flex-wrap:wrap;gap:6px}.swatch{width:30px;height:30px;padding:0;background:var(--swatch);border:1px solid #35483b55;border-radius:5px}.swatch[aria-pressed=true]{outline:2px solid #245747;outline-offset:1px}.finish-name{font-size:12px;margin:0}.palette-label{font-size:12px;color:#496057}.finish-controls .finish-name{padding:0;margin:0}.finish-controls select{font:inherit;padding:7px;background:white;border:1px solid #b1c3b9;border-radius:8px;color:inherit;max-width:175px}.interior-view .note{padding:0 16px;margin-bottom:14px}
+.plan-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.plan-heading h2{margin:0}#toggle-bath{display:flex;align-items:center;gap:6px;font-size:13px;border:0;padding:4px;background:transparent}#toggle-bath span{min-width:25px;text-align:left}#toggle-bath i{position:relative;width:36px;height:20px;border-radius:10px;background:#74857d}#toggle-bath i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s}#toggle-bath[aria-checked=true] i{background:#245747}#toggle-bath[aria-checked=true] i::after{transform:translateX(16px)}
+</style>
+</head>
+<body><main>
+<h1>기숙사 배치하기</h1>
+<p>5평 2인실 · 3.50 × 4.72m</p>
+<div class="step-bar"><span id="step-label">가구 배치</span><button class="primary" id="open-interior">인테리어 꾸미기</button><button id="back-to-plan" hidden>배치로 돌아가기</button></div>
+<div id="plan-view" class="layout"><section class="panel">
+<div class="plan-heading"><h2>평면도</h2><button id="toggle-bath" type="button" role="switch" aria-checked="true" aria-label="화장실 표시">화장실 <i aria-hidden="true"></i><span aria-hidden="true">ON</span></button></div>
+<div id="board" class="board"><button id="room-window" class="window" type="button" aria-label="창문 이동" title="벽을 따라 끌어 옮기세요. 방향키로 벽을 바꿀 수도 있어요."><span>창문 ↔</span></button><div class="door">출입문</div></div>
+<p class="grid-scale">한 칸 = 25 × 25cm</p>
+<p class="note">가구끼리 가장자리 5cm까지 허용 · 점선은 문 열림 공간</p>
+<p id="status" role="status"></p>
+</section><section class="panel">
+<h2>가구 보관함</h2>
+<p class="note">가구를 끌어 놓거나, 가구를 고른 뒤 평면도를 누르세요. 화장실과 창문도 옮길 수 있어요.</p>
+<div id="tray" class="tray" aria-label="가구 보관함"></div>
+<button type="button" id="trash" class="trash" title="직접 추가한 가구만 삭제할 수 있어요">쓰레기통 · 추가한 가구만 삭제</button>
+<div class="actions">
+<button id="rotate" type="button">90° 회전</button>
+<button id="remove" type="button">보관함으로</button>
+<button id="reset" type="button">배치 초기화</button>
+</div>
+<p id="resize-hint" class="note">보관함이나 평면도에서 가구를 선택하면 크기를 바꿀 수 있어요.</p>
+<form id="resize-form" hidden>
+<strong id="resize-name"></strong>
+<label>가로(cm)<input name="width" type="number" required min="1" max="472"></label>
+<label>세로(cm)<input name="height" type="number" required min="1" max="472"></label>
+<button>크기 적용</button>
+</form>
+<form id="add">
+<label>가구 이름<input name="label" required maxlength="40" placeholder="예: 냉장고"></label>
+<label>가로(cm)<input name="width" type="number" required min="1" max="472" placeholder="80"></label>
+<label>세로(cm)<input name="height" type="number" required min="1" max="472" placeholder="60"></label>
+<button>가구 추가</button>
+</form>
+<p id="message" class="note" role="status"></p>
+</section></div>
+<section id="interior-view" class="interior-view" hidden aria-label="인테리어 미리보기">
+<canvas id="room-preview" width="1040" height="585" role="img" aria-label="배치한 가구를 앞에서 바라본 방의 입체 미리보기"></canvas>
+<div class="finish-controls">
+<fieldset class="finish-group"><legend>벽 색</legend><div id="wall-palette" class="swatches"></div><p id="wall-name" class="finish-name"></p></fieldset>
+<fieldset class="finish-group"><legend>천장 색</legend><div id="ceiling-palette" class="swatches"></div><p id="ceiling-name" class="finish-name"></p></fieldset>
+<fieldset class="finish-group"><legend>바닥 색</legend><div id="floor-palette" class="swatches"></div><p id="floor-name" class="finish-name"></p></fieldset>
+<fieldset class="finish-group" id="furniture-finish"><legend>가구 색</legend>
+<label>가구 선택<select id="finish-piece"></select></label>
+<div id="bed-parts" class="bed-parts" role="group" aria-label="침대 색을 바꿀 부분" hidden><button id="frame-color" type="button">프레임</button><button id="blanket-color" type="button">이불</button></div>
+<div id="piece-palette-label" class="palette-label">기본 색</div><div id="piece-palette" class="swatches"></div>
+<div class="palette-label">포인트 색</div><div id="accent-palette" class="swatches"></div>
+<p id="piece-name" class="finish-name"></p></fieldset>
+</div>
+<p class="note">출입문이 있는 쪽에서 바라본 모습이에요. 앞벽은 생략했고, 화장실이 있는 경우 바닥 테두리로 표시해요.</p>
+</section></main>
+<script>
+const W=350,H=472;
+const door={x:255,y:387,w:85,h:85};
+const defaults=[['침대 1',100,200,'bed'],['침대 2',100,200,'bed'],['책상 1',120,60,'desk'],['책상 2',120,60,'desk'],['옷장 1',80,60,'closet'],['옷장 2',80,60,'closet'],['의자 1',55,55,'chair'],['의자 2',55,55,'chair'],['수납장',75,45,'shelf']];
+const byId=id=>document.getElementById(id);
+const board=byId('board'),tray=byId('tray'),trash=byId('trash');
+const key='dorm-a-layout-v2';
+const defaultFinishes={wall:'#e5dccd',floor:'#bca384',pieces:{}};
+const finishes={...defaultFinishes,pieces:{},blankets:{}};
+const colorOK=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
+const windowButton=byId('room-window');
+const windowWidth=175;
+const startingWindow=()=>({side:'top',offset:(W-windowWidth)/2});
+let windowPosition=startingWindow();
+const startingBath=()=>({id:'bath',x:0,y:297,turn:false});
+const catalog=new Map(defaults.map(([label,w,h,color],id)=>[String(id),{label,w,h,color}]));
+catalog.set('bath',{label:'화장실',w:125,h:175,color:'bath'});
+const sizes=Object.create(null);
+let bathEnabled=true, bathPosition=startingBath();
+let items=[bathPosition],custom=[],selected=null,drag=null,ignoreClick=false;
+function fits(w,h){return Number.isInteger(w)&&Number.isInteger(h)&&w>0&&h>0&&((w<=W&&h<=H)||(h<=W&&w<=H))}
+function rect(item){
+ const {w,h}=catalog.get(item.id);
+ return {...item,w:item.turn?h:w,h:item.turn?w:h};
+}
+function move(item,x,y){
+ const {w,h}=rect(item);
+ item.x=Math.max(0,Math.min(W-w,Math.round(x/5)*5));
+ item.y=Math.max(0,Math.min(H-h,Math.round(y/5)*5));
+}
+try{
+ const stored=JSON.parse(localStorage.getItem(key));
+ if(['top','right','bottom','left'].includes(stored?.windowPosition?.side)&&Number.isFinite(stored.windowPosition.offset)){
+  windowPosition=clampWindow(stored.windowPosition.side,stored.windowPosition.offset);
+ }
+ if(colorOK(stored?.finishes?.wall))finishes.wall=stored.finishes.wall;
+ if(colorOK(stored?.finishes?.ceiling))finishes.ceiling=stored.finishes.ceiling;
+ if(colorOK(stored?.finishes?.floor))finishes.floor=stored.finishes.floor;
+ for(const [id,color] of Object.entries(stored?.finishes?.pieces??{})){
+  if((/^\d+$/.test(id)||id.startsWith('custom-'))&&colorOK(color))finishes.pieces[id]=color;
+ }
+ for(const id of ['0','1']){
+  const color=stored?.finishes?.blankets?.[id];
+  if(colorOK(color))finishes.blankets[id]=color;
+ }
+ const old=stored?[]:JSON.parse(localStorage.getItem('dorm-a-layout-v1'));
+ custom=(Array.isArray(stored?.custom)?stored.custom:[]).filter(c=>typeof c?.id==='string'&&c.id.startsWith('custom-')&&typeof c.label==='string'&&fits(c.w,c.h));
+ for(const c of custom)catalog.set(c.id,{...c,color:'custom'});
+ for(const [id,size] of Object.entries(stored?.sizes??{})){
+  if(id==='bath'||!catalog.has(id)||!fits(size?.w,size?.h))continue;
+  sizes[id]=size;
+  Object.assign(catalog.get(id),size);
+ }
+ const saved=stored?.items??old;
+ if(Array.isArray(saved)){
+  const seen=new Set();
+  items=saved.flatMap(record=>{
+   const id=String(record?.id);
+   if(seen.has(id)||!catalog.has(id)||!Number.isFinite(record.x)||!Number.isFinite(record.y))return [];
+   seen.add(id);
+   const item={id,turn:Boolean(record.turn)};
+   const box=rect(item);
+   if(box.w>W||box.h>H)item.turn=!item.turn;
+   move(item,record.x,record.y);
+   return [item];
+  });
+   bathEnabled=stored?.bathEnabled!==false;
+  const savedBath=items.find(item=>item.id==='bath')??stored?.bathPosition;
+  if(Number.isFinite(savedBath?.x)&&Number.isFinite(savedBath?.y)){
+   bathPosition={id:'bath',turn:Boolean(savedBath.turn)};
+   move(bathPosition,savedBath.x,savedBath.y);
+  }
+  items=items.filter(item=>item.id!=='bath');
+  if(bathEnabled)items.unshift(bathPosition);
+ }
+}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({items,custom,sizes,windowPosition,finishes,bathEnabled,bathPosition:items.find(item=>item.id==='bath')??bathPosition}))}catch{}}
+const furnitureOverlapTolerance=5;
+function overlap(a,b,tolerance=0){
+ const width=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+ const height=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+ if(width<=0||height<=0)return false;
+ const directlyContains=(outer,inner)=>outer.x<=inner.x&&outer.y<=inner.y&&outer.x+outer.w>=inner.x+inner.w&&outer.y+outer.h>=inner.y+inner.h;
+ return directlyContains(a,b)||directlyContains(b,a)||Math.min(width,height)>tolerance;
+}
+function notify(message){byId('message').textContent=message}
+function tileFor(id,cls){
+ const item=catalog.get(id),tile=document.createElement('button');
+ tile.type='button';tile.dataset.id=id;tile.className=cls+' '+item.color;
+ tile.setAttribute('aria-pressed',String(id===selected));
+ tile.title=item.label+' · '+item.w+' × '+item.h+'cm';
+ tile.textContent=cls==='tile'||id==='bath'?item.label+'\n'+item.w+' × '+item.h+'cm':item.label;
+ return tile;
+}
+function clampWindow(side,offset){
+ const vertical=side==='left'||side==='right';
+ const span=vertical?H:side==='bottom'?door.x:W;
+ return {side,offset:Math.max(0,Math.min(span-windowWidth,offset))};
+}
+function renderWindow(){
+ const {side,offset}=windowPosition;
+ const vertical=side==='left'||side==='right';
+ const style=windowButton.style;
+ style.left=vertical?(side==='left'?'-8px':'auto'):offset/W*100+'%';
+ style.right=side==='right'?'-8px':'auto';
+ style.top=vertical?offset/H*100+'%':side==='top'?'-8px':'auto';
+ style.bottom=side==='bottom'?'-8px':'auto';
+ style.width=vertical?'18px':windowWidth/W*100+'%';
+ style.height=vertical?windowWidth/H*100+'%':'18px';
+ windowButton.classList.toggle('vertical',vertical);
+ windowButton.firstElementChild.textContent=vertical?'창문 ↕':'창문 ↔';
+}
+function render(){
+ renderWindow();
+ board.querySelectorAll('.piece').forEach(el=>el.remove());
+ tray.replaceChildren();
+ const boxes=items.map(rect);
+ let conflicts=false;
+ for(const b of boxes){
+  const hit=overlap(b,door)||boxes.some(o=>o.id!==b.id&&overlap(b,o,b.id==='bath'||o.id==='bath'?0:furnitureOverlapTolerance));
+  conflicts ||=hit;
+  const piece=tileFor(b.id,'piece');
+  if(hit)piece.classList.add('conflict');
+  Object.assign(piece.style,{left:b.x/W*100+'%',top:b.y/H*100+'%',width:b.w/W*100+'%',height:b.h/H*100+'%'});
+  board.append(piece);
+ }
+ const available=[...catalog].filter(([id])=>!items.some(i=>i.id===id));
+ const widest=Math.max(1,...available.map(([,i])=>i.w));
+ const scale=Math.min(.63,Math.max(1,tray.clientWidth-30)/widest);
+ for(const [id,item] of available){
+  const tile=tileFor(id,'tile');
+  const w=item.w*scale,h=item.h*scale;
+  tile.style.width=w+'px';tile.style.height=h+'px';
+  if(w<37||h<31){tile.textContent='';tile.setAttribute('aria-label',tile.title)}
+  tray.append(tile);
+ }
+ if(!available.length)tray.textContent='가구를 모두 배치했어요. 여기에 끌어다 놓으면 돌아와요.';
+ const current=items.find(i=>i.id===selected);
+ byId('rotate').disabled=!current;
+ byId('remove').disabled=!current||selected==='bath';
+ const edit=selected!=='bath'&&catalog.get(selected);
+ const form=byId('resize-form');
+ form.hidden=!edit;
+ byId('resize-hint').hidden=Boolean(edit);
+ if(edit){
+  const {w,h}=current?rect(current):edit;
+  byId('resize-name').textContent=edit.label+' 크기';
+  if(form.dataset.selection!==selected||form.dataset.size!==w+'x'+h){
+   form.elements.width.value=w;
+   form.elements.height.value=h;
+   form.dataset.selection=selected;
+   form.dataset.size=w+'x'+h;
+  }
+ }
+ const status=byId('status');
+ status.className=conflicts?'warn':'';
+ status.textContent=conflicts?'빨간 도형은 서로 많이 겹치거나 화장실·문 열림 공간을 침범해요.':(items.length-Number(bathEnabled))+' / '+(catalog.size-1)+'개 가구 배치';
+}
+function place(id,e,fx=.5,fy=.5){
+ let current=items.find(i=>i.id===id);
+ if(!current){
+  const {w,h}=catalog.get(id);
+  current={id,turn:w>W||h>H};
+  items.push(current);
+ }
+ const bounds=board.getBoundingClientRect(),{w,h}=rect(current);
+ move(current,(e.clientX-bounds.left)/bounds.width*W-w*fx,(e.clientY-bounds.top)/bounds.height*H-h*fy);
+}
+function returnItem(id){
+ if(id==='bath'){notify('화장실은 평면도 안에서 옮길 수 있어요.');return}
+ items=items.filter(item=>item.id!==id);
+}
+function deleteItem(id){
+ if(!id){notify('삭제할 맞춤 가구를 먼저 골라주세요.');return}
+ if(!id.startsWith('custom-')){notify('기본 가구와 화장실은 삭제할 수 없어요.');return}
+ returnItem(id);
+ catalog.delete(id);
+ delete sizes[id];
+ delete finishes.pieces[id];
+ custom=custom.filter(item=>item.id!==id);
+ selected=null;
+ notify('추가한 가구를 삭제했어요.');
+}
+function start(e){
+ const tile=e.target.closest('[data-id]');
+ if(!tile||e.button!==0||drag)return;
+ const bounds=tile.getBoundingClientRect();
+ drag={id:tile.dataset.id,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,fx:(e.clientX-bounds.left)/bounds.width,fy:(e.clientY-bounds.top)/bounds.height};
+}
+let movingWindow=null;
+windowButton.addEventListener('pointerdown',event=>{
+ if(event.button!==0||drag||movingWindow!==null)return;
+ movingWindow=event.pointerId;
+ windowButton.setPointerCapture(event.pointerId);
+});
+windowButton.addEventListener('pointermove',event=>{
+ if(movingWindow!==event.pointerId)return;
+ const bounds=board.getBoundingClientRect();
+ const x=(event.clientX-bounds.left)/bounds.width;
+ const y=(event.clientY-bounds.top)/bounds.height;
+ const edges=[['top',Math.abs(y)*bounds.height,x*W],['right',Math.abs(1-x)*bounds.width,y*H],['bottom',Math.abs(1-y)*bounds.height,x*W],['left',Math.abs(x)*bounds.width,y*H]];
+ const [side,,position]=edges.reduce((closest,edge)=>edge[1]<closest[1]?edge:closest);
+ windowPosition=clampWindow(side,Math.round((position-windowWidth/2)/5)*5);
+ renderWindow();
+});
+windowButton.addEventListener('lostpointercapture',()=>{
+ movingWindow=null;
+ save();
+});
+windowButton.addEventListener('keydown',event=>{
+ const side={ArrowUp:'top',ArrowRight:'right',ArrowDown:'bottom',ArrowLeft:'left'}[event.key];
+ if(!side)return;
+ event.preventDefault();
+ const span=side==='left'||side==='right'?H:side==='bottom'?door.x:W;
+ windowPosition=clampWindow(side,(span-windowWidth)/2);
+ renderWindow();
+ save();
+});
+board.addEventListener('pointerdown',start);
+tray.addEventListener('pointerdown',start);
+function hit(e,el){return el.contains(document.elementFromPoint(e.clientX,e.clientY))}
+window.addEventListener('pointermove',e=>{
+ if(!drag||drag.pointer!==e.pointerId)return;
+ if(!drag.ghost&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;
+ if(!drag.ghost){
+  drag.ghost=document.createElement('div');
+  drag.ghost.className='ghost '+catalog.get(drag.id).color;
+  drag.ghost.textContent=catalog.get(drag.id).label;
+  document.body.append(drag.ghost);
+ }
+ const {w,h}=rect(items.find(i=>i.id===drag.id)||{id:drag.id,turn:catalog.get(drag.id).w>W||catalog.get(drag.id).h>H});
+ const scale=board.clientWidth/W;
+ Object.assign(drag.ghost.style,{width:w*scale+'px',height:h*scale+'px',left:e.clientX-w*scale*drag.fx+'px',top:e.clientY-h*scale*drag.fy+'px'});
+ tray.classList.toggle('drop',hit(e,tray));
+ trash.classList.toggle('drop',hit(e,trash));
+});
+function end(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ if(drag.ghost){
+  drag.ghost.remove();
+  tray.classList.remove('drop');trash.classList.remove('drop');
+  if(e.type==='pointerup'){
+   selected=drag.id;
+   notify('');
+   if(hit(e,trash))deleteItem(drag.id);
+   else if(hit(e,tray))returnItem(drag.id);
+   else if(hit(e,board))place(drag.id,e,drag.fx,drag.fy);
+   save();render();
+  }
+  ignoreClick=true;
+  setTimeout(()=>ignoreClick=false,0);
+ }
+ drag=null;
+}
+window.addEventListener('pointerup',end);
+window.addEventListener('pointercancel',end);
+tray.onclick=e=>{
+ const tile=e.target.closest('[data-id]');
+ if(!ignoreClick&&tile){selected=tile.dataset.id;render()}
+};
+board.onclick=e=>{
+ if(ignoreClick||windowButton.contains(e.target))return;
+ const tile=e.target.closest('[data-id]');
+ if(tile)selected=tile.dataset.id;
+ else if(selected!==null){place(selected,e);save()}
+ render();
+};
+byId('rotate').onclick=()=>{
+ const item=items.find(i=>i.id===selected);
+ if(!item)return;
+ const before=rect(item);
+ if(before.h>W||before.w>H){notify('이 방향으로 돌리면 방보다 커요.');return}
+ item.turn=!item.turn;
+ move(item,item.x+(before.w-before.h)/2,item.y+(before.h-before.w)/2);
+ save();render();
+};
+byId('remove').onclick=()=>{returnItem(selected);save();render()};
+trash.onclick=()=>{if(!ignoreClick){deleteItem(selected);save();render()}};
+const bathToggle=byId('toggle-bath');
+function updateBathToggle(){
+ bathToggle.setAttribute('aria-checked',String(bathEnabled));
+ bathToggle.querySelector('span').textContent=bathEnabled?'ON':'OFF';
+}
+updateBathToggle();
+bathToggle.onclick=()=>{
+ bathEnabled=!bathEnabled;
+ if(bathEnabled)items.unshift(bathPosition);
+ else{
+  bathPosition=items.find(item=>item.id==='bath')??bathPosition;
+  items=items.filter(item=>item.id!=='bath');
+  if(selected==='bath')selected=null;
+ }
+ updateBathToggle();
+ save();
+ render();
+};
+byId('reset').onclick=()=>{
+ bathPosition=startingBath();
+ items=bathEnabled?[bathPosition]:[];
+ windowPosition=startingWindow();
+ selected=null;
+ notify('가구를 보관함으로 돌리고 창문과 화장실의 위치를 초기화했어요.');
+ save();
+ render();
+};
+byId('resize-form').onsubmit=e=>{
+ e.preventDefault();
+ const entry=catalog.get(selected);
+ if(!entry||selected==='bath')return;
+ const form=e.currentTarget;
+ const w=Number(form.elements.width.value),h=Number(form.elements.height.value);
+ const placed=items.find(item=>item.id===selected);
+ if(!fits(w,h)||(placed&&(w>W||h>H))){
+  notify('방 안에 들어가는 가로·세로 길이를 cm로 입력해 주세요.');
+  return;
+ }
+ const size=placed?.turn?{w:h,h:w}:{w,h};
+ sizes[selected]=size;
+ Object.assign(entry,size);
+ if(placed)move(placed,placed.x,placed.y);
+ save();render();notify(entry.label+' 크기를 바꿨어요.');
+};
+byId('add').onsubmit=e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ const data=new FormData(form);
+ const label=String(data.get('label')).trim(),w=Number(data.get('width')),h=Number(data.get('height'));
+ if(!label||!fits(w,h)){notify('이름과 방 안에 들어가는 가로·세로 길이를 cm로 입력해 주세요.');return}
+ const id='custom-'+crypto.randomUUID();
+ const item={id,label,w,h};
+ custom.push(item);catalog.set(id,{...item,color:'custom'});selected=id;
+ form.reset();save();render();notify(label+'을 보관함에 추가했어요.');
+};
+
+const preview=byId('room-preview');
+const ctx=preview.getContext('2d');
+const interior=byId('interior-view');
+const piecePicker=byId('finish-piece');
+const cherryTrim='#8e3f31', floralVinyl='#d5aa6e', yellowVinyl='#daba58';
+const floral='#ead5cc', cloud='#b9d7e7';
+const patterns=[['잔꽃무늬',floral],['구름무늬',cloud]];
+const palettes={
+ ceiling:[['웜 화이트','#f8f5ed'],['아이보리','#f0e7d6'],['라이트 그레이','#deded8'],['연한 베이지','#e5dccd'],['스모크 오크','#a1866f'],['월넛 브라운','#82634e'],['다크 코코아','#644b3e'],...patterns],
+ wall:[['웜 화이트','#f8f5ed'],['아이보리','#f0e7d6'],['샌드 베이지','#e5dccd'],['그레이지','#cdc3b8'],['세이지 그린','#c5ccb6'],['더스티 로즈','#ddc0ba'],['버터크림','#f3e5b8'],['라이트 모브','#d9ceda'],['체리몰딩',cherryTrim],...patterns],
+ floor:[['화이트 오크','#d8c5a5'],['내추럴 오크','#bca384'],['허니 오크','#bc9668'],['월넛','#8a654e'],['스톤 베이지','#c3b6a4'],['콘크리트 그레이','#a9a7a2'],['라이트 애쉬','#ddd3bf'],['웜 그레이 타일','#b1a79d'],['할머니 장판',floralVinyl],['노란 장판',yellowVinyl],...patterns],
+ piece:[['크림','#f0e7d6'],['오크','#ba926d'],['월넛','#8a654e'],['토프','#a89583'],['세이지','#94b4a5'],['차콜','#454641'],['라이트 애쉬','#ddd3bf'],['코코아 브라운','#725442']],
+ accent:[['올리브','#76774d'],['테라코타','#be6b50'],['머스터드','#d4a645'],['더스티 핑크','#c5868e'],['자두색','#754c67'],['페트롤 블루','#305762'],['버건디','#803e46'],['포레스트 그린','#355849'],['코랄','#de8871'],['라벤더','#ad98c0'],['자개장 검정','#29222b'],['다방 소파 초록','#396042'],...patterns]
+};
+function drawSwatches(id,colors,value,onChoose){
+ const list=byId(id+'-palette');
+ list.replaceChildren();
+ for(const [name,color] of colors){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='swatch';
+  button.style.setProperty('--swatch',color);
+  if(color===floral||color===cloud){
+   const tile=patternTile(color);
+   if(tile)button.style.backgroundImage='url('+tile.toDataURL()+')';
+   button.style.backgroundSize='24px';
+  }
+  button.title=name;
+  button.setAttribute('aria-label',name);
+  button.setAttribute('aria-pressed',String(value===color));
+  button.onclick=()=>{
+   onChoose(color);
+   save();
+   drawInterior();
+   renderPalettes();
+   list.children[[...colors].findIndex(([,c])=>c===color)]?.focus();
+  };
+  list.append(button);
+ }
+}
+let bedPart='frame';
+const blanketFor=id=>finishes.blankets[id]||(id==='0'?'#f0e7d6':'#c5868e');
+function chooseBedPart(part){
+ bedPart=part;
+ renderPalettes();
+}
+byId('frame-color').onclick=()=>chooseBedPart('frame');
+byId('blanket-color').onclick=()=>chooseBedPart('blanket');
+function renderPalettes(){
+ for(const id of ['wall','floor','ceiling']){
+  drawSwatches(id,palettes[id],finishes[id],color=>finishes[id]=color);
+  byId(id+'-name').textContent=palettes[id].find(([,color])=>color===finishes[id])?.[0]??(id==='ceiling'?'기본 천장색':'이전에 저장한 색');
+ }
+ const id=piecePicker.value;
+ const isBed=catalog.get(id)?.color==='bed';
+ const editingBlanket=isBed&&bedPart==='blanket';
+ const current=id?(editingBlanket?blanketFor(id):finishFor(id)):null;
+ byId('bed-parts').hidden=!isBed;
+ byId('piece-palette-label').textContent=isBed?(editingBlanket?'이불 기본색':'프레임 기본색'):'기본 색';
+ byId('frame-color').setAttribute('aria-pressed',String(!editingBlanket));
+ byId('blanket-color').setAttribute('aria-pressed',String(editingBlanket));
+ byId('furniture-finish').disabled=!id;
+ for(const group of ['piece','accent']){
+  drawSwatches(group,palettes[group],current,color=>{if(id)(editingBlanket?finishes.blankets:finishes.pieces)[id]=color});
+ }
+ byId('piece-name').textContent=id?([...palettes.piece,...palettes.accent].find(([,color])=>color===current)?.[0]??'현재 가구 색'):'가구를 배치하면 색을 고를 수 있어요.';
+}
+const furnitureColors={bed:'#94b4a5',desk:'#ba926d',closet:'#c4b29a',chair:'#9a8d9d',shelf:'#a1adb0',custom:'#c89c71'};
+const finishFor=id=>finishes.pieces[id]||furnitureColors[catalog.get(id)?.color]||'#b49c87';
+const patternTiles=new Map();
+function patternTile(color){
+ if(color!==floral&&color!==cloud)return null;
+ if(patternTiles.has(color))return patternTiles.get(color);
+ const tile=document.createElement('canvas');
+ tile.width=tile.height=color===floral?30:54;
+ const brush=tile.getContext('2d');
+ if(!brush)return null;
+ brush.fillStyle=color;
+ brush.fillRect(0,0,tile.width,tile.height);
+ function dot(x,y,r,fill){
+  brush.beginPath();brush.arc(x,y,r,0,Math.PI*2);brush.fillStyle=fill;brush.fill();
+ }
+ if(color===floral){
+  for(const [x,y] of [[9,9],[23,23]]){
+   dot(x+4,y+4,2,'#7c916f');
+   for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3]])dot(x+dx,y+dy,2.5,'#ad687c');
+   dot(x,y,1.7,'#f9df96');
+  }
+ }else{
+  for(const [x,y] of [[15,15],[39,39]]){
+   dot(x-5,y+2,5,'#fffaf0');dot(x+5,y+2,5,'#fffaf0');dot(x,y-2,7,'#fffaf0');
+  }
+ }
+ patternTiles.set(color,tile);
+ return tile;
+}
+function surface(color,fallback=color){
+ const tile=patternTile(color);
+ return tile?(ctx.createPattern(tile,'repeat')||fallback):fallback;
+}
+function shade(hex,light){
+ const number=parseInt(hex.slice(1),16);
+ const rgb=[number>>16,(number>>8)&255,number&255].map(v=>Math.min(255,Math.round(v*light)));
+ return 'rgb('+rgb.join(',')+')';
+}
+function project([x,y,z]){
+ const distance=H+170-y;
+ return [520+(x-W/2)*690/distance,235+(151-z)*690/distance];
+}
+function face(points,color,stroke){
+ ctx.beginPath();
+ points.map(project).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+ ctx.closePath();
+ ctx.fillStyle=color;
+ ctx.fill();
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke()}
+}
+function drawInterior(){
+ if(!ctx)return;
+ ctx.clearRect(0,0,1040,585);
+ ctx.fillStyle='#e8e6df';
+ ctx.fillRect(0,0,1040,585);
+ const ceiling=245;
+ const floor=finishes.floor;
+ const retroTrim=finishes.wall===cherryTrim;
+ const wall=retroTrim?'#f2e4cc':finishes.wall;
+ face([[0,0,ceiling],[W,0,ceiling],[W,H,ceiling],[0,H,ceiling]],surface(finishes.ceiling,finishes.ceiling||shade(wall,1.1)));
+ face([[0,0,0],[W,0,0],[W,H,0],[0,H,0]],surface(floor));
+ face([[0,0,0],[0,H,0],[0,H,ceiling],[0,0,ceiling]],surface(wall,shade(wall,.88)));
+ face([[W,0,0],[W,H,0],[W,H,ceiling],[W,0,ceiling]],surface(wall,shade(wall,.94)));
+ face([[0,0,0],[W,0,0],[W,0,ceiling],[0,0,ceiling]],surface(wall));
+ if(retroTrim){
+  for(const z of [0,ceiling-7]){
+   const upper=z+7;
+   face([[0,0,z],[W,0,z],[W,0,upper],[0,0,upper]],cherryTrim);
+   face([[0,0,z],[0,H,z],[0,H,upper],[0,0,upper]],'#783328');
+   face([[W,0,z],[W,H,z],[W,H,upper],[W,0,upper]],'#84392d');
+  }
+ }
+ if(floor===floralVinyl){
+  for(let y=18;y<H-10;y+=27){
+   for(let x=14;x<W-12;x+=29){
+    const cx=x+(Math.floor(y/27)%2)*9;
+    const petal=(a,b,r,color)=>face([[a-r,b,.1],[a,b-r,.1],[a+r,b,.1],[a,b+r,.1]],color);
+    petal(cx+4,y+4,3,'#667343');
+    for(const [dx,dy] of [[-3,0],[3,0],[0,-3],[0,3]])petal(cx+dx,y+dy,2.8,'#a65f58');
+    petal(cx,y,1.8,'#f1d793');
+   }
+  }
+ }else if(floor!==yellowVinyl&&floor!==floral&&floor!==cloud)for(let x=25;x<W;x+=25){
+  const [a,b]=[[x,0,0],[x,H,0]].map(project);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='rgba(70,52,35,.12)';ctx.stroke();
+ }
+ for(const x of [92,258]){
+  face([[x,5,ceiling-.2],[x+3,5,ceiling-.2],[x+3,H,ceiling-.2],[x,H,ceiling-.2]],'#fff9e9');
+ }
+ const {side,offset}=windowPosition;
+ if(side!=='bottom'){
+  const onWall=(t,z)=>side==='top'?[t,.1,z]:side==='left'?[.1,t,z]:[W-.1,t,z];
+  const pane=(a,b,bottom,top,color)=>face([onWall(a,bottom),onWall(b,bottom),onWall(b,top),onWall(a,top)],color);
+  pane(offset,offset+windowWidth,86,210,'#f2f4eb');
+  pane(offset+5,offset+windowWidth-5,91,205,'#b7d8e5');
+  pane(offset+5,offset+windowWidth-5,91,123,'#b5cbbf');
+  const mid=offset+windowWidth/2;
+  pane(mid-2,mid+2,91,205,'#f2f4eb');
+  pane(offset+5,offset+windowWidth-5,146,149,'#f2f4eb');
+ }
+ const solids=[];
+ function box(x,y,w,d,z,h,color,queue=solids){
+  if(w<=0||d<=0||h<=0)return;
+  const a=[x,y,z],b=[x+w,y,z],c=[x+w,y+d,z],d0=[x,y+d,z];
+  const top=p=>[p[0],p[1],p[2]+h];
+  queue.push({y:y+d,draw(){
+   if(x>W/2-w/2)face([a,d0,top(d0),top(a)],shade(color,.8),'#0002');
+   if(x<W/2-w/2)face([b,c,top(c),top(b)],shade(color,.86),'#0002');
+   face([d0,c,top(c),top(d0)],surface(color,shade(color,.91)),'#0002');
+   face([top(a),top(b),top(c),top(d0)],surface(color,shade(color,1.06)),'#0002');
+  }});
+ }
+ for(const item of items){
+  const {x,y,w,h}=rect(item), kind=catalog.get(item.id).color,color=finishFor(item.id);
+  // Draw in the item's own coordinates so beds and desks turn with their footprint.
+  const width=item.turn?h:w,depth=item.turn?w:h;
+  let queue=solids;
+  function part(a,b,ww,dd,z,hh,paint=color){
+   if(item.turn)box(x+depth-b-dd,y+a,dd,ww,z,hh,paint,queue);
+   else box(x+a,y+b,ww,dd,z,hh,paint,queue);
+  }
+  function legs(height){
+   const l=Math.min(4,width/4,depth/4);
+   for(const a of [0,width-l])for(const b of [0,depth-l])part(a,b,l,l,0,height);
+  }
+  if(kind==='bath'){
+   face([[x,y,.2],[x+w,y,.2],[x+w,y+h,.2],[x,y+h,.2]],'transparent','#647573');
+  }else if(kind==='bed'){
+   // Paint the bed as one object so its base cannot be drawn over the bedding.
+   const layers=[];
+   queue=layers;
+   part(0,0,width,depth,0,29);
+   part(0,0,width,Math.min(6,depth),29,35);
+   part(width*.035,depth*.045,width*.93,depth*.92,29,15,'#f8f4ed');
+   part(width*.035,depth*.30,width*.93,depth*.665,40,9,blanketFor(item.id));
+   part(width*.12,depth*.085,width*.76,depth*.16,44,7,'#fffdf4');
+   solids.push({y:y+h,draw:()=>layers.forEach(layer=>layer.draw())});
+  }else if(kind==='desk'){
+   legs(72);part(0,0,width,depth,72,4);
+  }else if(kind==='chair'){
+   legs(44);part(0,0,width,depth,44,5);part(0,0,width,Math.min(4,depth),49,30);
+  }else{
+   const height=kind==='closet'?172:kind==='shelf'?80:76;
+   part(0,0,width,depth,0,height);
+   if(kind==='closet'&&width>=20)part(width*.47,depth,3,2,height*.48,12,'#65584a');
+  }
+ }
+ solids.sort((a,b)=>a.y-b.y).forEach(solid=>solid.draw());
+}
+function showInterior(){
+ byId('plan-view').hidden=true;
+ byId('open-interior').hidden=true;
+ byId('back-to-plan').hidden=false;
+ byId('step-label').textContent='인테리어';
+ interior.hidden=false;
+ const previous=piecePicker.value;
+ piecePicker.replaceChildren();
+ for(const {id} of items){
+  if(id==='bath')continue;
+  piecePicker.append(new Option(catalog.get(id).label,id));
+ }
+ if(!piecePicker.options.length)piecePicker.append(new Option('배치한 가구 없음',''));
+ if([...piecePicker.options].some(option=>option.value===previous))piecePicker.value=previous;
+ piecePicker.disabled=!piecePicker.value;
+ renderPalettes();
+ drawInterior();
+}
+byId('open-interior').onclick=showInterior;
+byId('back-to-plan').onclick=()=>{
+ interior.hidden=true;
+ byId('plan-view').hidden=false;
+ byId('open-interior').hidden=false;
+ byId('back-to-plan').hidden=true;
+ byId('step-label').textContent='가구 배치';
+ render();
+};
+piecePicker.onchange=()=>chooseBedPart('frame');
+window.addEventListener('resize',render);
+render();
+</script></body></html>
